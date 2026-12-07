@@ -23,17 +23,18 @@ Local Python [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) se
 ### Option 1: From a local clone (builds Docker image locally)
 
 ```bash
-git clone https://github.com/<owner>/<repo>.git
-cd <repo>
+git clone https://github.com/FrontierDevelopmentLab/cems-glofas-mcp.git
+cd cems-glofas-mcp
 ./scripts/install.sh
 ```
 
 ### Option 2: Pull prebuilt multi-arch image from GHCR (once published)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/main/scripts/install.sh \
-  | bash -s -- --repo <owner>/<repo> --pull
+curl -fsSL https://raw.githubusercontent.com/FrontierDevelopmentLab/cems-glofas-mcp/main/scripts/install.sh | bash
 ```
+
+*(Uses `ghcr.io/frontierdevelopmentlab/cems-glofas-mcp:latest` by default and falls back to cloning and building locally if the image is not yet published.)*
 
 During installation, `scripts/install.sh` will:
 1. Build (or pull) the `glofas-mcp` Docker image.
@@ -45,7 +46,7 @@ During installation, `scripts/install.sh` will:
 
 ## Manual Agent Configuration
 
-Replace `/ABS/PATH/TO/.cdsapirc` and `/ABS/PATH/TO/.cache/glofas-mcp` with absolute paths (MCP clients do not shell-expand `$HOME`). On Linux, include `"--user", "<uid>:<gid>"` so the container can read your `chmod 600` credentials file and write to the cache directory.
+Replace `/ABS/PATH/TO/.cdsapirc` and `/ABS/PATH/TO/.cache/glofas-mcp` with absolute paths (MCP clients do not shell-expand `$HOME`). On Linux, include `"--user", "<uid>:<gid>"` so the container can read your `chmod 600` credentials file and write to the cache directory. You can use either the locally built `glofas-mcp:latest` image or `ghcr.io/frontierdevelopmentlab/cems-glofas-mcp:latest`.
 
 ### Claude Code
 

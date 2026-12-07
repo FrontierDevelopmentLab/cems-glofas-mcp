@@ -25,6 +25,7 @@ FROM python:3.12-slim AS runtime
 
 LABEL org.opencontainers.image.title="glofas-mcp" \
       org.opencontainers.image.description="Local MCP server exposing Copernicus CEMS GloFAS forecast services (cems-glofas-forecast)" \
+      org.opencontainers.image.source="https://github.com/FrontierDevelopmentLab/cems-glofas-mcp" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 ENV PYTHONUNBUFFERED=1 \

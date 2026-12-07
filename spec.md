@@ -132,7 +132,8 @@
   - Runtime stage installs `ca-certificates`, `libeccodes0`, and `libeccodes-data`, creates non-root user `mcp` (UID/GID `1000`), sets world-readable permissions on `/opt/venv` for Linux `--user <uid>:<gid>` compatibility, configures `HOME=/home/mcp` and `GLOFAS_CACHE_DIR=/data/cache`, and uses `ENTRYPOINT ["glofas-mcp"]`.
 
 ### Installer (`scripts/install.sh`)
-- Hybrid image acquisition: builds locally when run inside a repo clone (`--build` default), or pulls `ghcr.io/<owner>/<repo>:latest` when run remotely (`--pull`, falling back to shallow clone + local build if no published image exists).
+- Source repository: `https://github.com/FrontierDevelopmentLab/cems-glofas-mcp` (GHCR image: `ghcr.io/frontierdevelopmentlab/cems-glofas-mcp:latest`).
+- Hybrid image acquisition: builds locally when run inside a repo clone (`--build` default), or pulls `ghcr.io/frontierdevelopmentlab/cems-glofas-mcp:latest` when run remotely (`--pull`, falling back to shallow clone + local build if no published image exists). Interactive prompts read from `/dev/tty` when stdin is piped (`curl ... | bash`).
 - Prompts for API URL (default `https://ewds.climate.copernicus.eu/api`) and hidden API key; writes `~/.cdsapirc` (`chmod 600`), warning if an existing non-EWDS `~/.cdsapirc` is detected and offering `~/.ewdsapirc` as an alternative.
 - Runs `docker run --rm ... <image> --check-auth` smoke test.
 - Configures selected coding agents (`claude`, `antigravity`, `codex`, `opencode`, `all`, `none`) using concrete paths and Linux `--user` flags.
@@ -144,6 +145,10 @@
 ---
 
 ## 7. Version & Change Log
+
+### v0.1.0 (repo metadata update) — 2026-12-06
+- Configured canonical GitHub repository references (`FrontierDevelopmentLab/cems-glofas-mcp` / `ghcr.io/frontierdevelopmentlab/cems-glofas-mcp:latest`) across `README.md`, `scripts/install.sh`, `Dockerfile` (`org.opencontainers.image.source`), `pyproject.toml` (`[project.urls]`), and `spec.md`.
+- Made `scripts/install.sh` interactive prompts `/dev/tty`-safe when invoked via piped `curl ... | bash` while preserving fork `origin` auto-detection in local clones.
 
 ### v0.1.0 — 2026-12-06
 - Initial implementation of `glofas-mcp` exposing `cems-glofas-forecast` over MCP `stdio` using `mcp>=2.0.0` (`MCPServer`) and `ecmwf-datastores-client`.

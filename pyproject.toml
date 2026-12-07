@@ -38,6 +38,11 @@ dev = [
 [project.scripts]
 glofas-mcp = "glofas_mcp.__main__:main"
 
+[project.urls]
+Homepage = "https://github.com/FrontierDevelopmentLab/cems-glofas-mcp"
+Repository = "https://github.com/FrontierDevelopmentLab/cems-glofas-mcp"
+Issues = "https://github.com/FrontierDevelopmentLab/cems-glofas-mcp/issues"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/glofas_mcp"]
 

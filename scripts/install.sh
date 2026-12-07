@@ -10,11 +10,11 @@ set -euo pipefail
 
 DEFAULT_EWDS_URL="https://ewds.climate.copernicus.eu/api"
 DEFAULT_IMAGE_LOCAL="glofas-mcp:latest"
-DEFAULT_REPO="${GLOFAS_GITHUB_REPO:-}"
+DEFAULT_REPO="FrontierDevelopmentLab/cems-glofas-mcp"
 
 IMAGE=""
 MODE="auto"   # auto | build | pull
-REPO="${DEFAULT_REPO}"
+REPO="${GLOFAS_GITHUB_REPO:-}"
 API_URL=""
 API_KEY=""
 RC_FILE="${HOME}/.cdsapirc"
@@ -31,7 +31,7 @@ Options:
   --build                 Build Docker image locally from the repository
   --pull                  Pull prebuilt Docker image from GHCR
   --image <name:tag>      Docker image name/tag to use
-  --repo <owner/repo>     GitHub repository (used for GHCR pull / remote fallback)
+  --repo <owner/repo>     GitHub repository (default: FrontierDevelopmentLab/cems-glofas-mcp)
   --api-url <url>         EWDS/CDS API URL (default: https://ewds.climate.copernicus.eu/api)
   --api-key <token>       EWDS/CDS Personal Access Token
   --rc-file <path>        Path to credentials file (default: ~/.cdsapirc)
@@ -65,6 +65,27 @@ log() { printf '\033[1;34m[glofas-mcp]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[glofas-mcp]\033[0m %s\n' "$*" >&2; }
 err() { printf '\033[1;31m[glofas-mcp]\033[0m %s\n' "$*" >&2; }
 
+prompt_read() {
+  local _var="$1"
+  local _prompt="$2"
+  local _silent="${3:-false}"
+  local _val=""
+  if [[ ! -t 0 && -r /dev/tty ]]; then
+    if [[ "${_silent}" == "true" ]]; then
+      read -r -s -p "${_prompt}" _val </dev/tty
+    else
+      read -r -p "${_prompt}" _val </dev/tty
+    fi
+  else
+    if [[ "${_silent}" == "true" ]]; then
+      read -r -s -p "${_prompt}" _val
+    else
+      read -r -p "${_prompt}" _val
+    fi
+  fi
+  printf -v "${_var}" '%s' "${_val}"
+}
+
 # 1. Verify Docker availability
 if ! command -v docker >/dev/null 2>&1; then
   err "Docker is required but was not found on PATH."
@@ -89,13 +110,15 @@ if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
   fi
 fi
 
-# Try inferring owner/repo from git origin if not specified
+# Try inferring owner/repo from git origin when inside a local clone (supports forks),
+# then fall back to DEFAULT_REPO for remote one-liner installs.
 if [[ -z "${REPO}" && -n "${REPO_ROOT}" ]] && command -v git >/dev/null 2>&1; then
   ORIGIN_URL="$(git -C "${REPO_ROOT}" remote get-url origin 2>/dev/null || true)"
   if [[ "${ORIGIN_URL}" =~ github\.com[:/]([^/]+/[^/.]+)(\.git)?$ ]]; then
     REPO="${BASH_REMATCH[1]}"
   fi
 fi
+REPO="${REPO:-${DEFAULT_REPO}}"
 
 # 2. Acquire Docker image (hybrid: local build vs GHCR pull)
 GHCR_IMAGE=""
@@ -190,7 +213,8 @@ configure_credentials() {
     echo ""
     log "Found existing credentials file: ${RC_FILE} (url: ${existing_url:-<unset>})"
     if [[ "${existing_url}" == *"ewds.climate.copernicus.eu"* ]]; then
-      read -r -p "Keep existing ${RC_FILE}? [Y/n]: " keep_choice
+      local keep_choice=""
+      prompt_read keep_choice "Keep existing ${RC_FILE}? [Y/n]: "
       if [[ -z "${keep_choice}" || "${keep_choice}" =~ ^[Yy]$ ]]; then
         return
       fi
@@ -200,7 +224,8 @@ configure_credentials() {
       echo "  1) Overwrite ${RC_FILE} with your EWDS credentials"
       echo "  2) Keep ${RC_FILE} untouched and save EWDS credentials to ${HOME}/.ewdsapirc"
       echo "  3) Use existing ${RC_FILE} as-is"
-      read -r -p "Selection [1/2/3] (default 1): " rc_choice
+      local rc_choice=""
+      prompt_read rc_choice "Selection [1/2/3] (default 1): "
       case "${rc_choice:-1}" in
         2) RC_FILE="${HOME}/.ewdsapirc" ;;
         3) return ;;
@@ -217,12 +242,12 @@ configure_credentials() {
   echo ""
 
   local input_url=""
-  read -r -p "CDS/EWDS API URL [${DEFAULT_EWDS_URL}]: " input_url
+  prompt_read input_url "CDS/EWDS API URL [${DEFAULT_EWDS_URL}]: "
   API_URL="${input_url:-${DEFAULT_EWDS_URL}}"
 
   local input_key=""
   while [[ -z "${input_key}" ]]; do
-    read -r -s -p "CDS/EWDS API Key (hidden): " input_key
+    prompt_read input_key "CDS/EWDS API Key (hidden): " "true"
     echo ""
     if [[ -z "${input_key}" ]]; then
       warn "API key cannot be empty."
@@ -278,7 +303,8 @@ if [[ -z "${AGENTS}" && "${NON_INTERACTIVE}" != "true" ]]; then
   echo "  4) OpenCode"
   echo "  5) All of the above"
   echo "  6) None (just print config snippets)"
-  read -r -p "Enter comma-separated choices [1-6] (default 6): " agent_input
+  agent_input=""
+  prompt_read agent_input "Enter comma-separated choices [1-6] (default 6): "
   case "${agent_input:-6}" in
     *5*) AGENTS="claude,antigravity,codex,opencode" ;;
     *6*) AGENTS="none" ;;
