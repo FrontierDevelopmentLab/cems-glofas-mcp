@@ -60,7 +60,9 @@ claude mcp add --transport stdio glofas -- \
   glofas-mcp:latest
 ```
 
-### Antigravity (`~/.gemini/antigravity/mcp_config.json`)
+### Antigravity (`~/.gemini/config/mcp_config.json`)
+
+*(For workspace-only setup, place the same file at `<workspace>/.agents/mcp_config.json`.)*
 
 ```json
 {
@@ -74,7 +76,9 @@ claude mcp add --transport stdio glofas -- \
         "-v", "/ABS/PATH/TO/.cdsapirc:/home/mcp/.cdsapirc:ro",
         "-v", "/ABS/PATH/TO/.cache/glofas-mcp:/data/cache",
         "glofas-mcp:latest"
-      ]
+      ],
+      "disabled": false,
+      "timeoutSeconds": 600
     }
   }
 }
@@ -146,6 +150,34 @@ Other container settings (`GLOFAS_*`):
 | `glofas_inspect_forecast` | Inspect dimensions, bounds, resolution, timestamps, ensemble count, and variable stats of a cached dataset. |
 | `glofas_query_point_forecast` | Extract a point forecast time series (`control` + ensemble `mean`/`median`/`p10`–`p90`/`min`/`max`) with optional river-pixel snapping (`snap_radius_deg`). |
 | `glofas_summarize_region` | Compute regional forecast timeline and rank the top-K highest-discharge river cells. |
+
+---
+
+## Example Questions to Ask Your Agent
+
+Once `glofas` is connected to Claude Code, Antigravity, Codex, or OpenCode, you can ask natural-language questions such as:
+
+1. **Check dataset availability & parameters**
+   > *"What is the latest available forecast date in `cems-glofas-forecast`, and what variables, product types, and lead times are supported?"*
+
+2. **Point river discharge forecast with ensemble uncertainty**
+   > *"Fetch the latest 10-day GloFAS river discharge forecast for the Danube around Vienna (`48.21, 16.37`), snap to the nearest river channel pixel, and summarize the daily control forecast, ensemble median, and p10–p90 range in m³/s."*
+
+3. **Regional flood hotspot screening**
+   > *"Download the latest 7-day operational GloFAS forecast for Northern Italy (`[46.5, 7.0, 44.0, 13.5]`) and rank the top 5 river hotspot locations by peak discharge, including each location's peak lead time and ensemble p90."*
+
+4. **Multi-station comparison (reusing cached forecasts)**
+   > *"Using the cached forecast for the Danube basin, compare predicted peak discharge and forecast uncertainty across Passau (`48.57, 13.46`), Linz (`48.31, 14.29`), and Vienna (`48.21, 16.37`)."*
+
+5. **Multi-variable hydrological context**
+   > *"For the Alpine region (`[47.8, 6.0, 45.5, 13.0]`), fetch the latest 5-day forecast for river discharge and root-zone soil wetness index, and summarize whether peak river flows coincide with high soil saturation."*
+
+6. **Combine GloFAS data with code & plotting**
+   > *"Retrieve the 15-day GloFAS ensemble river discharge forecast for the Rhine at Cologne (`50.94, 6.96`), then write a Python script to plot the control forecast, ensemble median, and p10–p90 fan chart to `rhine_forecast.png`."*
+
+   Example output produced directly by an agent using `glofas-mcp`:
+
+   ![15-day CEMS GloFAS ensemble river discharge forecast for the Rhine at Cologne](imgs/rhine_forecast.png)
 
 ---
 

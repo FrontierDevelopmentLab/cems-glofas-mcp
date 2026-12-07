@@ -324,7 +324,7 @@ fi
 configure_json_mcp() {
   local target_path="$1"
   local root_key="$2"
-  local style="$3"   # standard | opencode
+  local style="$3"   # standard | antigravity | opencode
   if ! command -v python3 >/dev/null 2>&1; then
     warn "python3 not found on host; skipping automatic JSON update for ${target_path}."
     return 1
@@ -355,6 +355,13 @@ if style == "opencode":
         "type": "local",
         "command": ["docker", *docker_args],
         "enabled": True,
+    }
+elif style == "antigravity":
+    section["glofas"] = {
+        "command": "docker",
+        "args": docker_args,
+        "disabled": False,
+        "timeoutSeconds": 600,
     }
 else:
     section["glofas"] = {
@@ -421,7 +428,7 @@ for agent in "${AGENT_LIST[@]}"; do
       fi
       ;;
     antigravity)
-      configure_json_mcp "${HOME}/.gemini/antigravity/mcp_config.json" "mcpServers" "standard"
+      configure_json_mcp "${HOME}/.gemini/config/mcp_config.json" "mcpServers" "antigravity"
       ;;
     codex)
       configure_codex_toml

@@ -6,7 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from glofas_mcp.analysis import inspect_dataset, query_point_forecast, summarize_region
+from glofas_mcp.analysis import (
+    inspect_dataset,
+    query_point_forecast,
+    resolve_variable_name,
+    summarize_region,
+)
 from glofas_mcp.cache import ForecastCache
 from glofas_mcp.errors import InvalidRequestError
 from tests.conftest import build_split_cf_pf_zip, build_synthetic_glofas_netcdf
@@ -180,4 +185,16 @@ def test_grib2_file_inspection_and_point_query(tmp_path: Path) -> None:
     assert pt.selected_lat == pytest.approx(48.15)
     assert pt.selected_lon == pytest.approx(16.05)
     assert [s.control for s in pt.series] == [pytest.approx(250.0), pytest.approx(410.0)]
+
+
+def test_resolve_variable_name_supports_snow_depth_water_equivalent_alias() -> None:
+    import numpy as np
+    import xarray as xr
+
+    ds = xr.Dataset(
+        data_vars={"sd": (("lat", "lon"), np.ones((2, 2)))},
+        coords={"lat": [48.1, 48.0], "lon": [16.0, 16.1]},
+    )
+    assert resolve_variable_name(ds, "snow_depth_water_equivalent") == "sd"
+    assert resolve_variable_name(ds, "snow_water_equivalent") == "sd"
 

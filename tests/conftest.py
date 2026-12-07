@@ -152,8 +152,9 @@ class FakeForecastBackend:
             "product_type": ["control_forecast", "ensemble_perturbed_forecasts"],
             "variable": [
                 "river_discharge_in_the_last_24_hours",
+                "runoff_water_equivalent",
+                "snow_depth_water_equivalent",
                 "soil_wetness_index",
-                "snow_water_equivalent",
             ],
             "leadtime_hour": ["24", "48", "72", "96", "120"],
             "data_format": list(self._available_formats),

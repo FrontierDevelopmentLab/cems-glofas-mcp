@@ -62,7 +62,18 @@ VARIABLE_ALIASES: dict[str, tuple[str, ...]] = {
         "soil_wetness_index_root_zone",
         "soil_wetness_index",
     ),
-    "snow_water_equivalent": ("sd", "swe", "snow_water_equivalent"),
+    "snow_depth_water_equivalent": (
+        "sd",
+        "swe",
+        "snow_depth_water_equivalent",
+        "snow_water_equivalent",
+    ),
+    "snow_water_equivalent": (
+        "sd",
+        "swe",
+        "snow_water_equivalent",
+        "snow_depth_water_equivalent",
+    ),
     "runoff_water_equivalent": ("rowe", "ro", "runoff_water_equivalent"),
 }
 

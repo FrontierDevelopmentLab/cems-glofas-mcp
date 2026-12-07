@@ -102,7 +102,7 @@
 ### Hydrological Analysis (`analysis.py`)
 - Opens NetCDF4 (`netcdf4` → `h5netcdf`) and GRIB2 (`cfgrib.open_datasets(..., backend_kwargs={"indexpath": ""})`).
 - Automatically merges split `control_forecast` (`cf`, member `0`) and `ensemble_perturbed_forecasts` (`pf`, members `1..N`) across multi-hypercube GRIB2 files or unzipped NetCDF archives.
-- Resolves common EWDS long variable names (`river_discharge_in_the_last_24_hours`, `average_river_discharge_in_the_last_24_hours`, `soil_wetness_index`, `snow_water_equivalent`, `runoff_water_equivalent`) to CF/GRIB short names (`dis24`, `swir`, `sd`, `rowe`).
+- Resolves common EWDS long variable names (`river_discharge_in_the_last_24_hours`, `average_river_discharge_in_the_last_24_hours`, `soil_wetness_index`, `snow_depth_water_equivalent` / `snow_water_equivalent`, `runoff_water_equivalent`) to CF/GRIB short names (`dis24`, `swir`, `sd`, `rowe`).
 - Supports `0..360` and `-180..180` longitudes transparently.
 - **River-pixel snapping (`snap_radius_deg`):** For point queries, searches within `snap_radius_deg` (default `0.1°`) for the grid pixel with the highest peak ensemble-median value, reporting snapped coordinates and Haversine offset in kilometres so queries near cities/gauges do not silently sample dry hillslope pixels.
 - Computes compact per-lead-time statistics (`control`, `mean`, `median`, `std`, `min`, `p10`, `p25`, `p75`, `p90`, `max`, `member_count`) with `NaN`/`Inf` safely serialized as `null`.
@@ -136,7 +136,11 @@
 - Hybrid image acquisition: builds locally when run inside a repo clone (`--build` default), or pulls `ghcr.io/frontierdevelopmentlab/cems-glofas-mcp:latest` when run remotely (`--pull`, falling back to shallow clone + local build if no published image exists). Interactive prompts read from `/dev/tty` when stdin is piped (`curl ... | bash`).
 - Prompts for API URL (default `https://ewds.climate.copernicus.eu/api`) and hidden API key; writes `~/.cdsapirc` (`chmod 600`), warning if an existing non-EWDS `~/.cdsapirc` is detected and offering `~/.ewdsapirc` as an alternative.
 - Runs `docker run --rm ... <image> --check-auth` smoke test.
-- Configures selected coding agents (`claude`, `antigravity`, `codex`, `opencode`, `all`, `none`) using concrete paths and Linux `--user` flags.
+- Configures selected coding agents (`claude`, `antigravity`, `codex`, `opencode`, `all`, `none`) using concrete paths and Linux `--user` flags:
+  - Claude Code: `claude mcp add` (or `~/.claude.json`)
+  - Antigravity (App, IDE, CLI): `~/.gemini/config/mcp_config.json` (`mcpServers.glofas` with `disabled: false`, `timeoutSeconds: 600`)
+  - Codex: `~/.codex/config.toml` (`[mcp_servers.glofas]`)
+  - OpenCode: `~/.config/opencode/opencode.json` (`mcp.glofas`)
 
 ### CI/CD (`.github/workflows/`)
 - `ci.yml`: runs `ruff check src tests`, `mypy src`, `pytest -v`, and `docker build` + `--version` check.
@@ -145,6 +149,12 @@
 ---
 
 ## 7. Version & Change Log
+
+### v0.1.0 (live EWDS alias alignment) — 2026-12-06
+- Added `snow_depth_water_equivalent` variable alias mapping (`sd` / `swe`) in `analysis.py` to match the live EWDS `cems-glofas-forecast` schema, with unit test coverage.
+
+### v0.1.0 (Antigravity config compliance fix) — 2026-12-06
+- Updated `scripts/install.sh`, `README.md`, and `spec.md` to write Antigravity's global MCP config to `~/.gemini/config/mcp_config.json` (instead of `~/.gemini/antigravity/mcp_config.json`) and include `"disabled": false` and `"timeoutSeconds": 600` per Antigravity's MCP specification.
 
 ### v0.1.0 (repo metadata update) — 2026-12-06
 - Configured canonical GitHub repository references (`FrontierDevelopmentLab/cems-glofas-mcp` / `ghcr.io/frontierdevelopmentlab/cems-glofas-mcp:latest`) across `README.md`, `scripts/install.sh`, `Dockerfile` (`org.opencontainers.image.source`), `pyproject.toml` (`[project.urls]`), and `spec.md`.
