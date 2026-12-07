@@ -179,6 +179,14 @@ Once `glofas` is connected to Claude Code, Antigravity, Codex, or OpenCode, you 
 
    ![15-day CEMS GloFAS ensemble river discharge forecast for the Rhine at Cologne](imgs/rhine_forecast.png)
 
+7. **GloFAS forecast animation**
+   > *"Make a gif into `po_forecasts.gif` of the GloFAS river discharge forecasts in the Po basin for the next 15 days. each frame must be a map with the discharge forcasts overimposed on satellite image with openstreetmaps transparency."*
+
+   Example output produced directly by an agent using `glofas-mcp`:
+
+   ![15-day CEMS GloFAS ensemble river discharge forecast for the Po basin](imgs/po_forecasts.gif)
+   
+
 ---
 
 ## Development
